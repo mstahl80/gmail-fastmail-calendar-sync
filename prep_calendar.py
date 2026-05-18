@@ -144,9 +144,11 @@ class CalendarPrep:
         return holidays
 
     def ask_holiday_approval(self, holidays: List[Dict]) -> List[str]:
-        """Ask user for approval on holidays, return list of dates to skip."""
+        """Check for approval file or save holidays for manual approval."""
         if not holidays:
             return []
+
+        approval_file = LOG_DIR / "holiday_approval.txt"
 
         logger.info("=" * 60)
         logger.info("POTENTIAL HOLIDAYS DETECTED")
@@ -156,17 +158,55 @@ class CalendarPrep:
             logger.info(f"  {holiday['date']}: {holiday['name']}")
 
         logger.info("=" * 60)
-        response = input(
-            "Skip events on these holidays? (y/n, or comma-separated dates to skip): "
-        ).strip().lower()
 
-        if response in ['y', 'yes']:
-            return [h['date'] for h in holidays]
-        elif response in ['n', 'no']:
-            return []
+        # Check if running interactively (has terminal)
+        if sys.stdin.isatty():
+            # Interactive mode - ask user directly
+            response = input(
+                "Skip events on these holidays? (y/n, or comma-separated dates to skip): "
+            ).strip().lower()
+
+            if response in ['y', 'yes']:
+                return [h['date'] for h in holidays]
+            elif response in ['n', 'no']:
+                return []
+            else:
+                return response.split(',')
         else:
-            # User specified specific dates
-            return response.split(',')
+            # Non-interactive mode (running via launchd)
+            # Save holidays for manual approval
+            approval_content = "PENDING APPROVAL\n"
+            approval_content += f"Generated: {datetime.utcnow().isoformat()}\n\n"
+            approval_content += "Holidays detected for next month:\n"
+            for holiday in holidays:
+                approval_content += f"  {holiday['date']}: {holiday['name']}\n"
+            approval_content += "\nTo approve and skip these holidays:\n"
+            approval_content += f"  echo 'APPROVED' > {approval_file}\n"
+            approval_content += "  python3 prep_calendar.py\n\n"
+            approval_content += "To skip approval and sync all days:\n"
+            approval_content += f"  rm {approval_file}\n"
+            approval_content += "  python3 prep_calendar.py\n"
+
+            with open(approval_file, 'w') as f:
+                f.write(approval_content)
+
+            logger.info(f"Approval needed! Review: {approval_file}")
+            logger.info("Run 'echo APPROVED > ~/.cache/gmail-fastmail-sync/holiday_approval.txt' to approve")
+
+            # Send system notification
+            try:
+                import subprocess
+                message = f"{len(holidays)} holiday(s) detected. Approve at:\n{approval_file}"
+                subprocess.run([
+                    'osascript', '-e',
+                    f'display notification "{message}" with title "Calendar Prep Approval Needed"'
+                ], check=False)
+            except:
+                pass
+
+            # Exit and wait for user approval
+            logger.info("Waiting for approval before syncing...")
+            sys.exit(0)
 
     def create_somerset_trust_events(self, month_start: date, month_end: date, skip_dates: List[str]):
         """Create recurring Somerset Trust work events (M-F, 8:00 AM - 4:30 PM)."""
@@ -278,8 +318,21 @@ class CalendarPrep:
             # Get potential holidays
             holidays = self.get_potential_holidays(month_start, month_end)
 
-            # Ask for approval
-            skip_dates = self.ask_holiday_approval(holidays)
+            # Check for approval if holidays detected
+            approval_file = LOG_DIR / "holiday_approval.txt"
+            if holidays and not sys.stdin.isatty():
+                # Non-interactive: check for approval file
+                if not approval_file.exists():
+                    self.ask_holiday_approval(holidays)
+                    return
+                else:
+                    # Approval file exists, skip the detected holidays
+                    approval_file.unlink()  # Remove approval file after using it
+                    skip_dates = [h['date'] for h in holidays]
+                    logger.info(f"Holiday approval confirmed, skipping {len(skip_dates)} date(s)")
+            else:
+                # Interactive mode or no holidays
+                skip_dates = self.ask_holiday_approval(holidays)
 
             # Add events
             somerset_count = self.create_somerset_trust_events(month_start, month_end, skip_dates)
