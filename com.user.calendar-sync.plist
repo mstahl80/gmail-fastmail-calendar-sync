@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.calendar-sync</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/mstahl/Projects/gmail-fastmail-calendar-sync/sync_calendars.py</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>28800</integer>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>CALENDAR_SYNC_CONFIG</key>
+        <string>/Users/mstahl/.config/calendar-sync/config.json</string>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/mstahl/.cache/gmail-fastmail-sync/launchd-output.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/mstahl/.cache/gmail-fastmail-sync/launchd-error.log</string>
+
+    <key>UserName</key>
+    <string>mstahl</string>
+
+    <key>KeepAlive</key>
+    <false/>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

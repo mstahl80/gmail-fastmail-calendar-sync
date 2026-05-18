@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.calendar-prep</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/mstahl/Projects/gmail-fastmail-calendar-sync/prep_calendar.py</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <array>
+        <!-- Run on 28th of each month at 6 PM -->
+        <dict>
+            <key>Day</key>
+            <integer>28</integer>
+            <key>Hour</key>
+            <integer>18</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <!-- Run on 29th of each month at 6 PM -->
+        <dict>
+            <key>Day</key>
+            <integer>29</integer>
+            <key>Hour</key>
+            <integer>18</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <!-- Run on 30th of each month at 6 PM -->
+        <dict>
+            <key>Day</key>
+            <integer>30</integer>
+            <key>Hour</key>
+            <integer>18</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <!-- Run on 31st of each month at 6 PM -->
+        <dict>
+            <key>Day</key>
+            <integer>31</integer>
+            <key>Hour</key>
+            <integer>18</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/mstahl/.cache/gmail-fastmail-sync/prep-output.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/mstahl/.cache/gmail-fastmail-sync/prep-error.log</string>
+
+    <key>UserName</key>
+    <string>mstahl</string>
+
+    <key>KeepAlive</key>
+    <false/>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

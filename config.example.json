@@ -1,0 +1,9 @@
+{
+  "google_credentials_path": "~/.config/calendar-sync/google_credentials.json",
+  "fastmail_caldav_url": "https://caldav.fastmail.com/",
+  "fastmail_username": "your-fastmail-email@fastmail.com",
+  "fastmail_password": "your-fastmail-app-password",
+  "fastmail_calendar_name": "Calendar",
+  "sync_interval_hours": 8,
+  "days_back_sync": 30
+}

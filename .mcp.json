@@ -1,0 +1,10 @@
+[
+  {
+    "name": "github",
+    "description": "GitHub MCP server for version control and backup",
+    "disabled": false,
+    "config": {
+      "github_token": "${GITHUB_TOKEN}"
+    }
+  }
+]
